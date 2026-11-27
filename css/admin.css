@@ -287,3 +287,12 @@ textarea.inp{width:100%;min-height:140px;resize:vertical;font-family:var(--f-mon
 .gfaq dd{margin:4px 0 0;padding-left:14px;border-left:3px solid var(--line2)}
 @media (max-width:980px){.guide{grid-template-columns:minmax(0,1fr)}.gtoc{position:static;max-height:none}.gsec table.gt td:first-child{white-space:normal}}
 @media (max-width:760px){.gsec table.gt{display:block;overflow-x:auto}}
+
+/* χρώμα κεφαλίδας ανά φορέα (όπως στην πλατφόρμα): ACTA κόκκινο, GlobalCert πορτοκαλί, UCERT ανοιχτό μπλε */
+.bh[data-b="acta"]{background:#d13438}
+.bh[data-b="gc"]{background:var(--head)}
+.bh[data-b="uc"]{background:#4fb3f6;color:#0b2a4a}
+.bh[data-b="uc"] .btn{background:rgba(255,255,255,.35);border-color:rgba(11,42,74,.35);color:#0b2a4a}
+.btag[data-b="acta"]{background:#d13438;color:#fff}
+.btag[data-b="uc"]{background:#4fb3f6;color:#fff}
+.btag[data-b="gc"]{color:#fff}

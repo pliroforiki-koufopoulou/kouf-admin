@@ -21,7 +21,7 @@ const fullName=s=>`${s.last} ${s.first}`.trim();
 const KIND={diag:'Διαγνωστικό',practice:'Εξατομικευμένη εξάσκηση',retry:'Εξάσκηση στα λάθη',exam:'Λειτουργία εξέτασης',adv:'Προχωρημένο test',test:'Test'};
 function lv(score){if(score==null) return {k:'none',t:'Δεν ξεκίνησε'};if(score>=100) return {k:'ready',t:'Έτοιμος για εξέταση'};if(score>=PASS) return {k:'almost',t:'Σχεδόν έτοιμος'};if(score>=40) return {k:'good',t:'Σε καλό δρόμο'};return {k:'start',t:'Στην αρχή'};}
 const pill=score=>{const l=lv(score);return `<span class="pill lv-${l.k}">${l.t}</span>`;};
-const btag=bid=>{const b=KP.body(bid);return `<span class="btag">${esc(b?b.name:bid)}</span>`;};
+const btag=bid=>{const b=KP.body(bid);return `<span class="btag" data-b="${esc(bid)}">${esc(b?b.name:bid)}</span>`;};
 const EXST={booked:'Κλείστηκε θέση',passed:'Πέρασε',failed:'Δεν πέρασε'};
 const GST={active:'Ενεργή',expiring:'Λήγει σύντομα',expired:'Έληξε',suspended:'Σε αναστολή',future:'Δεν έχει ξεκινήσει'};
 
@@ -128,7 +128,7 @@ function vOverview(){
     const rows=b.units.map(u=>{const L=cs.filter(x=>x.c.units.includes(u.id));if(!L.length) return '';const c={ready:0,almost:0,good:0,start:0,none:0};const sc=[];
       L.forEach(x=>{const v=uScore(x.s,b.id,u.id);c[lv(v).k]++;if(v!=null) sc.push(v);});const avg=sc.length?Math.round(sc.reduce((a,v)=>a+v,0)/sc.length):null;
       return `<div class="urow"><span>${esc(u.short)}</span><div class="stack" role="img" aria-label="${esc(u.short)}: ${c.ready} έτοιμοι, ${c.almost} σχεδόν έτοιμοι, ${c.good} σε καλό δρόμο, ${c.start} στην αρχή, ${c.none} δεν ξεκίνησαν">${['ready','almost','good','start','none'].map(k=>c[k]?`<i class="c-${k}" style="width:${c[k]/L.length*100}%" title="${c[k]} μαθητές"></i>`:'').join('')}</div><span class="num t-${lv(avg).k}">${avg==null?'—':avg+'%'}</span></div>`;}).join('');
-    return `<section class="card"><div class="bh"><span><span class="cn">${esc(b.name)}</span></span><small>${cs.length} μαθητές · ${liveN} με ενεργή πρόσβαση</small></div><div class="pad">${rows}</div></section>`;};
+    return `<section class="card"><div class="bh" data-b="${b.id}"><span><span class="cn">${esc(b.name)}</span></span><small>${cs.length} μαθητές · ${liveN} με ενεργή πρόσβαση</small></div><div class="pad">${rows}</div></section>`;};
   const feed=EV.filter(e=>e.type==='result'||e.type==='exam'||e.type==='grant').slice(0,12);
   shell('overview',`${demoBanner()}<div class="head"><div><h1>Επισκόπηση</h1><p>${new Date().toLocaleDateString('el-GR',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</p></div>
     <div class="row"><button class="btn pri" id="o-new">Νέος μαθητής</button></div></div>
@@ -320,7 +320,7 @@ async function vStudent(id){const s=await API.getStudent(id);
   const bodySec=c=>{const b=c.b;const tg=b.packs.length?c.targets.map(tid=>{const t=KP.target(b.id,tid);const sc=tScore(s,b.id,tid);const x=tSum(s,b.id,tid);const ex=(s.exams||{})[b.id+':'+tid];
       return `<div class="tgt"><span><b>${esc(t.title)}</b> <span class="muted">· ${t.units.map(u=>KP.unit(b.id,u).short).join(', ')}</span></span><span class="row"><span class="num">Δείκτης <b class="t-${lv(sc).k}">${sc==null?'—':sc+'%'}</b></span><span class="muted num">δοκιμές εξέτασης: ${x?`${x.n} · ${x.passed} επιτυχ. · καλύτερη ${x.best}%`:'0'}</span>
         <span>${ex&&ex.status?`<b>${EXST[ex.status]}</b>${ex.date?' · '+fmtD(ex.date):''}`:''}</span><button class="btn sm" data-exam="${b.id}|${tid}">${ex&&ex.status?'Αλλαγή':'Κλείσιμο θέσης'}</button></span></div>`;}).join(''):'';
-    return `<section class="card"><div class="bh"><span>${esc(b.title).replace(esc(b.name),`<span class="cn">${esc(b.name)}</span>`)}</span><small>${esc(b.examNote)}${c.live?'':' · χωρίς ενεργή πρόσβαση'}</small></div>
+    return `<section class="card"><div class="bh" data-b="${b.id}"><span>${esc(b.title).replace(esc(b.name),`<span class="cn">${esc(b.name)}</span>`)}</span><small>${esc(b.examNote)}${c.live?'':' · χωρίς ενεργή πρόσβαση'}</small></div>
       <div class="pad"><div class="mods">${c.units.map(u=>unitCard(b,u)).join('')}</div></div>${tg}</section>`;};
   const hist=s.hist||[];const aev=(await API.listEvents({studentId:id,types:['grant','access','exam'],limit:30}));
   shell('students',`<div><div class="crumbs"><a href="#students">Μαθητές</a>${s.groupId?` · <a href="#group-${s.groupId}">${esc(groupName(s.groupId))}</a>`:''}</div>
